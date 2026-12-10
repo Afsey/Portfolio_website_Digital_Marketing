@@ -30,6 +30,8 @@ import {
   Layout,
   Star
 } from 'lucide-react';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import myProfileImg from './assets/Hero_Section_myimage.jpeg';
 
 // Custom SVG Brand Icons since Lucide v1.0.0 removed them
@@ -163,6 +165,107 @@ const servicesData = [
       'Transparent Reporting & Insights',
     ],
     tags: ['All-in-One', 'Flexible Plans'],
+  },
+];
+
+// 8-point thin starburst separator icon for the Skills Marquee
+const StarburstIcon = ({ className = '' }) => (
+  <svg
+    className={`skills-starburst ${className}`}
+    width="26"
+    height="26"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <line x1="12" y1="2" x2="12" y2="22" />
+    <line x1="2" y1="12" x2="22" y2="12" />
+    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+    <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
+  </svg>
+);
+
+const skillsTickerRows = [
+  {
+    variant: 'solid',
+    direction: 'left',
+    items: [
+      'DIGITAL MARKETING',
+      'LOGO DESIGN',
+      'BROCHURE DESIGN',
+      'POSTER DESIGN',
+      'META ADS',
+      'GOOGLE ADS',
+      'CHATGPT ADS',
+      'LANDING PAGES',
+      'WORDPRESS WEBSITES',
+      'SEO & AI SEARCH',
+    ],
+  },
+  {
+    variant: 'outline',
+    direction: 'right',
+    items: [
+      'SOCIAL MEDIA POSTS',
+      'BRANDING',
+      'VISUAL IDENTITY',
+      'PERFORMANCE MARKETING',
+      'CONTENT CREATION',
+      'LEAD GENERATION',
+      'EMAIL MARKETING',
+      'AD CREATIVES',
+      'CONVERSION OPTIMIZATION',
+      'FREELANCE STRATEGY',
+    ],
+  },
+];
+
+// Bento capability cards matching Afsal's 6 core services
+const littleAboutCards = [
+  {
+    id: 'seo',
+    title: 'SEO & Website',
+    subtitle: 'Google & AI Search (GEO)',
+    icon: Search,
+    tone: 'teal',
+  },
+  {
+    id: 'social',
+    title: 'Social Media',
+    subtitle: 'Reels, Posts & Growth',
+    icon: Megaphone,
+    tone: 'coral',
+  },
+  {
+    id: 'ads',
+    title: 'Paid Ads',
+    subtitle: 'Google, Meta & ChatGPT Ads',
+    icon: BarChart2,
+    tone: 'indigo',
+  },
+  {
+    id: 'content',
+    title: 'Content & Email',
+    subtitle: 'Copywriting & Drip Funnels',
+    icon: FileText,
+    tone: 'peach',
+  },
+  {
+    id: 'wordpress',
+    title: 'WordPress Web',
+    subtitle: 'Websites & Landing Pages',
+    icon: Layout,
+    tone: 'violet',
+  },
+  {
+    id: 'freelance',
+    title: 'Brand & Strategy',
+    subtitle: 'Logos, Posters & Growth',
+    icon: Star,
+    tone: 'amber',
   },
 ];
 
@@ -337,18 +440,6 @@ const projectsData = [
   }
 ];
 
-// Partnered Companies
-const companies = [
-  { name: 'AdzumGlobal', color: 'bg-indigo-600' },
-  { name: 'Synops Labs', color: 'bg-emerald-600' },
-  { name: 'Marketingwithafsal', color: 'bg-blue-600' },
-  { name: 'Neoverse', color: 'bg-orange-600' },
-  { name: 'Gameson', color: 'bg-red-600' },
-  { name: 'Equsterian oman', color: 'bg-amber-600' },
-  { name: 'Adpersona', color: 'bg-pink-600' },
-  { name: 'Growx', color: 'bg-teal-600' }
-];
-
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -374,6 +465,8 @@ export default function App() {
   const aboutRef = useRef(null);
   const contactRef = useRef(null);
   const canvasRef = useRef(null);
+  const cursorRef = useRef(null);
+  const lenisRef = useRef(null);
 
   const [row2Active, setRow2Active] = useState(false);
   const [row3Active, setRow3Active] = useState(false);
@@ -632,6 +725,114 @@ export default function App() {
     };
   }, []);
 
+  // 4. Smooth trailing circular cursor follower
+  useEffect(() => {
+    const cursorEl = cursorRef.current;
+    if (!cursorEl) return;
+
+    const isTouchOrReducedMotion =
+      window.matchMedia('(hover: none), (pointer: coarse)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isTouchOrReducedMotion) return;
+
+    let targetX = -100;
+    let targetY = -100;
+    let currentX = -100;
+    let currentY = -100;
+    let hasMoved = false;
+    let rafId = null;
+
+    const interactiveSelector =
+      'a, button, input, textarea, [role="button"], .project-tab, .service-card, .motion-bubble-skill';
+
+    const onMouseMove = (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      if (!hasMoved) {
+        currentX = targetX;
+        currentY = targetY;
+        hasMoved = true;
+      }
+      cursorEl.classList.add('is-visible');
+
+      const target = e.target instanceof Element ? e.target : null;
+      if (target && target.closest(interactiveSelector)) {
+        cursorEl.classList.add('is-hovering');
+      } else {
+        cursorEl.classList.remove('is-hovering');
+      }
+    };
+
+    const onMouseLeave = () => {
+      cursorEl.classList.remove('is-visible', 'is-hovering', 'is-clicking');
+    };
+
+    const onMouseDown = () => {
+      cursorEl.classList.add('is-clicking');
+    };
+
+    const onMouseUp = () => {
+      cursorEl.classList.remove('is-clicking');
+    };
+
+    const animate = () => {
+      currentX += (targetX - currentX) * 0.16;
+      currentY += (targetY - currentY) * 0.16;
+      cursorEl.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+      rafId = requestAnimationFrame(animate);
+    };
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
+    document.addEventListener('mouseleave', onMouseLeave);
+    rafId = requestAnimationFrame(animate);
+
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      document.removeEventListener('mouseleave', onMouseLeave);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // 5. Fluid water-like smooth momentum scrolling (Lenis)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const lenis = new Lenis({
+      lerp: 0.055,
+      smoothWheel: true,
+      wheelMultiplier: 1.05,
+      touchMultiplier: 1.5,
+    });
+    lenisRef.current = lenis;
+
+    let rafId = null;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Pause smooth page scrolling while a project modal is open
+  useEffect(() => {
+    if (!lenisRef.current) return;
+    if (activeModal) {
+      lenisRef.current.stop();
+    } else {
+      lenisRef.current.start();
+    }
+  }, [activeModal]);
+
   // Contact Form submit logic using free FormSubmit API
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -666,29 +867,45 @@ export default function App() {
     }
   };
 
-  // Smooth scroll helper
+  // Smooth scroll helpers
+  const scrollToTop = () => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 1.4 });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const scrollToSection = (id) => {
     setMobileMenuOpen(false);
     const element = document.getElementById(id);
     if (element) {
-      const headerOffset = 80;
-      const elementPosition = element.getBoundingClientRect().top + window.scrollY;
-      const offsetPosition = elementPosition - headerOffset;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(element, { offset: -80, duration: 1.4 });
+      } else {
+        const headerOffset = 80;
+        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+        const offsetPosition = elementPosition - headerOffset;
 
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth'
+        });
+      }
     }
   };
 
   return (
     <>
+      <div ref={cursorRef} className="cursor-follower" aria-hidden="true">
+        <div className="cursor-follower-ring" />
+      </div>
+
       <div className="app-container">
         {/* Sticky Header with Scroll Direction Physics & Mobile Capsule design */}
         <header className={`header ${scrolled ? 'scrolled' : ''} ${headerVisible ? 'header-visible' : 'header-hidden'}`}>
           <div className="container header-inner">
-            <a href="#" className="logo-text" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+            <a href="#" className="logo-text" onClick={(e) => { e.preventDefault(); scrollToTop(); }}>
               {/* Lightning symbol replaced with tiny circular picture avatar */}
               <img src={myProfileImg} alt="Afsal Muhammad N" className="header-avatar" />
               AFSAL MUHAMMAD N.
@@ -777,36 +994,104 @@ export default function App() {
             </div>
             
             <div className="hero-right">
-              {/* Updated to a clean, minimal rounded rectangular tab frame */}
-              <div className="profile-frame">
-                <div className="profile-img-container">
-                  <img 
-                    src={myProfileImg} 
-                    alt="Afsal Muhammad N" 
-                    className="profile-img"
-                  />
+              <div className="profile-stage">
+                {/* Updated to a clean, minimal rounded rectangular tab frame */}
+                <div className="profile-frame">
+                  <div className="profile-img-container">
+                    <img 
+                      src={myProfileImg} 
+                      alt="Afsal Muhammad N" 
+                      className="profile-img"
+                    />
+                  </div>
+                </div>
+
+                {/* Floating Handwritten Quote Note Card */}
+                <div className="hero-quote-note">
+                  <p className="hero-quote-text">
+                    &ldquo;Blending new age creative strategy into{' '}
+                    <span className="hero-quote-highlight">Digital Marketing</span> and{' '}
+                    <span className="hero-quote-highlight">Advertisement</span> with real execution{' '}
+                    <span aria-hidden="true">✨</span>&rdquo;
+                  </p>
+                  <div className="hero-quote-author">— Afsal Muhammad</div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Horizontal Looping Company Ticker Section */}
-        <section className="company-marquee-section">
-          <div className="container company-container">
-            <div className="company-title-wrapper">
-              <h3>Partnered Brands</h3>
-              <p>Driving marketing initiatives and digital growth for leading companies and agencies.</p>
-            </div>
-            
-            <div className="horizontal-marquee-viewport">
-              <div className="horizontal-marquee-track">
-                {[...companies, ...companies, ...companies, ...companies].map((c, index) => (
-                  <div key={index} className="company-logo-card">
-                    <span className={`dot ${c.color}`} style={{ width: 8, height: 8, borderRadius: '50%', display: 'inline-block' }}></span>
-                    {c.name}
-                  </div>
-                ))}
+        {/* Dual-Row Auto-Scrolling Skills Ticker Section */}
+        <section className="skills-marquee-section" aria-label="Skills and services marquee">
+          <div className="skills-marquee-rows">
+            {skillsTickerRows.map((row) => (
+              <div key={row.variant} className={`skills-marquee-viewport skills-row-${row.variant}`}>
+                <div className={`skills-marquee-track track-${row.direction}`}>
+                  {[0, 1].map((dupIndex) => (
+                    <div key={dupIndex} className="skills-marquee-group" aria-hidden={dupIndex === 1}>
+                      {row.items.map((skill) => (
+                        <React.Fragment key={`${dupIndex}-${skill}`}>
+                          <span className="skills-marquee-item">{skill}</span>
+                          <StarburstIcon />
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Little About Me Section */}
+        <section className="little-about-section" aria-label="About my creative practice">
+          <div className="container">
+            <div className="little-about-card">
+              <div className="little-about-left">
+                <div className="little-about-eyebrow">About My Creative Practice</div>
+                <h2 className="little-about-heading">A little bit about me.</h2>
+                <p className="little-about-body">
+                  I&apos;m a digital marketing specialist working at the intersection of creative strategy, paid advertising, websites, and AI.
+                </p>
+                <p className="little-about-body">
+                  From building SEO-ready WordPress websites and landing pages to crafting posters, brochures, logos, and Meta, Google &amp; ChatGPT ad campaigns, I enjoy turning ideas into campaigns that perform.
+                </p>
+                <p className="little-about-quote">
+                  &ldquo;My approach combines creativity with execution: understand the brand, shape the story, build the funnel, and make it convert.&rdquo;
+                </p>
+                <a
+                  href="#projects"
+                  className="little-about-link"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('projects');
+                  }}
+                >
+                  More About My Work
+                  <ArrowRight size={16} />
+                </a>
+              </div>
+
+              <div className="little-about-right">
+                <div className="little-about-grid">
+                  {littleAboutCards.map((card) => {
+                    const CardIcon = card.icon;
+                    return (
+                      <button
+                        type="button"
+                        key={card.id}
+                        className="little-bento-card"
+                        onClick={() => scrollToSection('services')}
+                      >
+                        <div className={`little-bento-icon tone-${card.tone}`}>
+                          <CardIcon size={18} />
+                        </div>
+                        <div className="little-bento-title">{card.title}</div>
+                        <div className="little-bento-sub">{card.subtitle}</div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
@@ -975,6 +1260,7 @@ export default function App() {
           {activeModal && (
             <div 
               className="modal-card" 
+              data-lenis-prevent
               onClick={(e) => e.stopPropagation()}
               style={{ '--modal-accent': `var(--color-${activeModal.accent})` }}
             >
@@ -1400,7 +1686,7 @@ export default function App() {
         {/* Scroll to top button */}
         <button 
           className={`scroll-to-top-btn ${showScrollTop ? 'visible' : ''}`}
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={scrollToTop}
           aria-label="Scroll to top"
         >
           <ArrowUp size={20} />
