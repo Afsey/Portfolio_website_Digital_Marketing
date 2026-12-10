@@ -32,7 +32,12 @@ import {
 } from 'lucide-react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import ServicesShowcase3D from './components/ServicesShowcase3D';
 import myProfileImg from './assets/Hero_Section_myimage.jpeg';
+
+gsap.registerPlugin(ScrollTrigger);
 
 // Custom SVG Brand Icons since Lucide v1.0.0 removed them
 const Instagram = ({ size = 24, ...props }) => (
@@ -74,97 +79,115 @@ const Linkedin = ({ size = 24, ...props }) => (
 );
 
 
-// Services Data
+// Services Data (9 Core Services for the Curved Arc Showcase)
 const servicesData = [
   {
-    id: 'seo',
-    icon: Search,
-    title: 'SEO & Website Optimization',
-    description: 'Dominate search results with data-driven SEO strategies crafted for both traditional search engines and next-gen AI-powered search experiences.',
-    features: [
-      'Technical SEO Audit & Fixes',
-      'On-Page & Off-Page SEO',
-      'AI & Generative Engine Optimization',
-      'Schema Markup & Structured Data',
-      'Core Web Vitals Optimization',
-      'Keyword Strategy & Content Planning',
-    ],
-    tags: ['GEO Ready', 'AI-Optimized'],
+    id: 'website-dev',
+    num: '01',
+    icon: Layout,
+    title: 'Website Development & Landing Page Creation',
+    tagline: 'WordPress • Elementor • High-Converting Funnels',
+    highlightStat: '80+ Speed',
+    highlightLabel: 'Responsive & Conversion-Focused Builds',
+    palette: ['#06b6d4', '#2563eb', '#1e1b4b'],
+    gradient: 'linear-gradient(135deg, #06b6d4 0%, #2563eb 55%, #1e1b4b 100%)',
+    features: ['Custom Websites', 'Landing Pages', 'Mobile-First UX'],
   },
   {
-    id: 'social',
+    id: 'social-media',
+    num: '02',
     icon: Megaphone,
     title: 'Social Media Marketing',
-    description: 'Build an engaged community and amplify your brand voice across platforms with creative content strategies that convert followers into loyal customers.',
-    features: [
-      'Platform Strategy (Instagram, LinkedIn)',
-      'Content Calendar & Scheduling',
-      'Reels & Short-Form Video Scripts',
-      'Audience Growth & Engagement',
-      'Brand Voice & Visual Identity',
-      'Analytics & Performance Reports',
-    ],
-    tags: ['Organic Growth', 'Content-First'],
+    tagline: 'Instagram • LinkedIn • Reels & Growth',
+    highlightStat: '30+ Assets',
+    highlightLabel: 'Content Calendars & Audience Growth',
+    palette: ['#f43f5e', '#be123c', '#4c0519'],
+    gradient: 'linear-gradient(135deg, #f43f5e 0%, #be123c 55%, #4c0519 100%)',
+    features: ['Reels & Video Scripts', 'Brand Storytelling', 'Community Growth'],
   },
   {
-    id: 'ads',
+    id: 'meta-ads',
+    num: '03',
+    icon: Layers,
+    title: 'Meta Ads & Pixel Integration',
+    tagline: 'Facebook • Instagram • CAPI & Events',
+    highlightStat: 'Pixel + CAPI',
+    highlightLabel: 'Full-Funnel Retargeting & Lead Gen',
+    palette: ['#3b82f6', '#4338ca', '#1e1b4b'],
+    gradient: 'linear-gradient(135deg, #3b82f6 0%, #4338ca 55%, #1e1b4b 100%)',
+    features: ['Meta Pixel Setup', 'Lookalike Audiences', 'Store & Event Ads'],
+  },
+  {
+    id: 'google-ads',
+    num: '04',
     icon: BarChart2,
-    title: 'Google Ads & Paid Advertising',
-    description: 'Maximize your ROI with precisely targeted paid campaigns across Google and Meta — every rupee spent is tracked and optimized for results.',
-    features: [
-      'Google Search & Display Campaigns',
-      'Meta Ads (Facebook & Instagram)',
-      'Lead Generation Campaigns',
-      'Retargeting & Lookalike Audiences',
-      'A/B Testing & Ad Creatives',
-      'Monthly Performance Reporting',
-    ],
-    tags: ['Performance Marketing', 'ROI Focused'],
+    title: 'Google Ads & Conversion Tracking',
+    tagline: 'Search • Display • GA4 & GTM Tracking',
+    highlightStat: 'ROI Tracked',
+    highlightLabel: 'High-Intent Search & Performance Campaigns',
+    palette: ['#0ea5e9', '#0369a1', '#0f172a'],
+    gradient: 'linear-gradient(135deg, #0ea5e9 0%, #0369a1 55%, #0f172a 100%)',
+    features: ['Search & Display Ads', 'GTM Conversion Tags', 'Bid & CPA Optimization'],
   },
   {
-    id: 'content',
+    id: 'search-opt',
+    num: '05',
+    icon: Search,
+    title: 'SEO, AEO, GEO & Organic AI Search Optimization',
+    tagline: 'Google • Bing • ChatGPT & AI Overviews',
+    highlightStat: '#1 Rankings',
+    highlightLabel: 'Traditional + Generative Engine Visibility',
+    palette: ['#10b981', '#0f766e', '#064e3b'],
+    gradient: 'linear-gradient(135deg, #10b981 0%, #0f766e 55%, #064e3b 100%)',
+    features: ['Technical & On-Page SEO', 'AEO Answer Optimization', 'AI Search (GEO)'],
+  },
+  {
+    id: 'poster-design',
+    num: '06',
+    icon: PenTool,
+    title: 'Poster Creation',
+    tagline: 'Campaign Visuals • Social & Print Creatives',
+    highlightStat: 'Scroll-Stopping',
+    highlightLabel: 'High-Impact Brand & Ad Graphics',
+    palette: ['#f59e0b', '#ea580c', '#7c2d12'],
+    gradient: 'linear-gradient(135deg, #f59e0b 0%, #ea580c 58%, #7c2d12 100%)',
+    features: ['Event & Promo Posters', 'Social Media Creatives', 'Ad Visual Kits'],
+  },
+  {
+    id: 'brochure-profile',
+    num: '07',
     icon: FileText,
-    title: 'Content & Email Marketing',
-    description: 'Craft compelling narratives and automated email sequences that nurture prospects, build trust, and turn subscribers into paying customers.',
-    features: [
-      'Blog & Long-Form Content Writing',
-      'Email Drip Campaign Design',
-      'Newsletter Strategy & Copywriting',
-      'Lead Magnet Creation',
-      'Content Repurposing Strategy',
-      'CTA Optimization & Funnels',
-    ],
-    tags: ['Conversion-Led', 'Automated'],
+    title: 'Brochure & Company Profile Creation',
+    tagline: 'Corporate Decks • Sales Collateral • Print & PDF',
+    highlightStat: 'Brand Ready',
+    highlightLabel: 'Persuasive Corporate Storytelling & Layouts',
+    palette: ['#8b5cf6', '#6d28d9', '#2e1065'],
+    gradient: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 55%, #2e1065 100%)',
+    features: ['Company Profiles', 'Product Brochures', 'Pitch-Ready PDFs'],
   },
   {
-    id: 'web',
-    icon: Layout,
-    title: 'WordPress Website Design',
-    description: 'Get a fast, beautiful, and SEO-optimized WordPress website that positions your brand professionally and converts visitors into leads.',
-    features: [
-      'Custom Theme & Page Builder Design',
-      'Speed & Performance Optimization',
-      'SEO-Ready Site Architecture',
-      'Plugin Integration & Configuration',
-      'Mobile-Responsive Layouts',
-      'Contact Forms & Lead Capture',
-    ],
-    tags: ['SEO-Ready', 'Mobile-First'],
+    id: 'chatgpt-tiktok-ads',
+    num: '08',
+    icon: Sparkles,
+    title: 'ChatGPT Ads & TikTok Ads',
+    tagline: 'Next-Gen AI Ads • Short-Form Viral Paid Media',
+    highlightStat: 'Next-Gen Ads',
+    highlightLabel: 'Early-Mover AI & Short-Video Acquisition',
+    palette: ['#ec4899', '#9333ea', '#311042'],
+    gradient: 'linear-gradient(135deg, #ec4899 0%, #9333ea 55%, #311042 100%)',
+    features: ['ChatGPT Ad Readiness', 'TikTok Spark & In-Feed', 'Creative Hook Testing'],
   },
   {
-    id: 'freelance',
+    id: 'brand-consultation',
+    num: '09',
     icon: Star,
-    title: 'Freelance Digital Marketing',
-    description: 'Flexible, end-to-end digital marketing support for startups and small businesses — strategy, execution, and growth, all under one roof.',
-    features: [
-      'Full-Stack Marketing Strategy',
-      'Multi-Channel Campaign Management',
-      'Brand Positioning & Messaging',
-      'Monthly Growth Consulting',
-      'Competitor & Market Analysis',
-      'Transparent Reporting & Insights',
-    ],
-    tags: ['All-in-One', 'Flexible Plans'],
+    title: 'Brand Consultation & Strategy',
+    tagline: 'Positioning • Growth Roadmaps • Go-To-Market',
+    highlightStat: '1-on-1 Strategy',
+    highlightLabel: 'Clear Positioning & Scalable Growth Blueprints',
+    palette: ['#14b8a6', '#0d9488', '#134e4a'],
+    gradient: 'linear-gradient(135deg, #14b8a6 0%, #0d9488 55%, #134e4a 100%)',
+    features: ['Brand Positioning', 'Funnel Architecture', 'Growth Roadmaps'],
   },
 ];
 
@@ -743,7 +766,7 @@ export default function App() {
     let rafId = null;
 
     const interactiveSelector =
-      'a, button, input, textarea, [role="button"], .project-tab, .service-card, .motion-bubble-skill';
+      'a, button, input, textarea, [role="button"], .project-tab, .motion-bubble-skill, .arc-card-visual, .services-3d-canvas';
 
     const onMouseMove = (e) => {
       targetX = e.clientX;
@@ -797,7 +820,7 @@ export default function App() {
     };
   }, []);
 
-  // 5. Fluid water-like smooth momentum scrolling (Lenis)
+  // 5. Fluid water-like smooth momentum scrolling (Lenis) synced with GSAP ScrollTrigger
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -809,15 +832,17 @@ export default function App() {
     });
     lenisRef.current = lenis;
 
-    let rafId = null;
-    const raf = (time) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time) => {
+      lenis.raf(time * 1000);
     };
-    rafId = requestAnimationFrame(raf);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
+      lenis.off('scroll', ScrollTrigger.update);
       lenis.destroy();
       lenisRef.current = null;
     };
@@ -1097,52 +1122,12 @@ export default function App() {
           </div>
         </section>
 
-        {/* ===== Services Section ===== */}
-        <section id="services" className="services-section">
-          <div className="container">
-            <div className="section-header" style={{ textAlign: 'center', marginBottom: '3rem' }}>
-              <div className="section-subtitle">What I Do</div>
-              <h2 className="section-title">Services I Offer</h2>
-              <p style={{ color: 'var(--text-secondary)', maxWidth: '580px', margin: '0.5rem auto 0' }}>
-                End-to-end digital marketing expertise to grow your brand, attract leads, and convert them into lasting customers.
-              </p>
-            </div>
-
-            <div className="services-grid">
-              {servicesData.map((service) => {
-                const Icon = service.icon;
-                return (
-                  <div className="service-card" key={service.id}>
-                    {/* Left Panel */}
-                    <div className="service-card-left">
-                      <div className="service-icon-box">
-                        <Icon size={28} />
-                      </div>
-                      <h3 className="service-card-title">{service.title}</h3>
-                      <p className="service-card-desc">{service.description}</p>
-                      <div className="service-tags-row">
-                        {service.tags.map((tag) => (
-                          <span className="service-tag" key={tag}>{tag}</span>
-                        ))}
-                      </div>
-                    </div>
-                    {/* Right Panel */}
-                    <div className="service-card-right">
-                      <ul className="service-features-grid">
-                        {service.features.map((f) => (
-                          <li className="service-feature-item" key={f}>
-                            <span className="service-check-icon"><Check size={14} /></span>
-                            <span>{f}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        {/* ===== 3D WebGL Scroll-Linked Featured Services Showcase ===== */}
+        <ServicesShowcase3D
+          services={servicesData}
+          lenisRef={lenisRef}
+          onNavigateSection={scrollToSection}
+        />
 
         {/* Projects Section - Custom Grid with fade scroll transitions */}
         <section id="projects" className="projects-section">
